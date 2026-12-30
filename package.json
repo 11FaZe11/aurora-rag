@@ -1,0 +1,17 @@
+{
+  "name": "aurora-rag",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local RAG workspace: add text or PDF documents, ask questions, get cited answers.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  }
+}
