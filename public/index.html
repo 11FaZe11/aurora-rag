@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12241e" />
+    <meta
+      name="description"
+      content="Aurora is a local RAG workspace. Add documents, ask questions, and get answers with cited passages."
+    />
+    <title>Aurora · RAG workspace</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app">
+      <aside class="sidebar" id="sidebar" aria-label="Knowledge base">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.5c1 4.4 3.1 6.5 7.5 7.5-4.4 1-6.5 3.1-7.5 7.5-1-4.4-3.1-6.5-7.5-7.5 4.4-1 6.5-3.1 7.5-7.5Z" fill="currentColor" />
+              <circle cx="18.5" cy="5.5" r="1.6" fill="currentColor" opacity=".55" />
+            </svg>
+          </span>
+          <div>
+            <div class="brand-name">Aurora</div>
+            <div class="brand-sub">RAG workspace</div>
+          </div>
+          <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="Close documents panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <section class="panel">
+            <div class="section-head">
+              <h2>Knowledge base</h2>
+              <span class="pill" id="docCount">0 docs</span>
+            </div>
+            <p class="section-copy">Add documents. Ask questions. Get answers with the passages that support them.</p>
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <input id="fileInput" type="file" multiple accept=".pdf,.txt,.md,.markdown,.csv,.tsv,.json,.log,application/pdf" hidden />
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                </svg>
+              </span>
+              <span class="drop-copy">
+                <strong>Drop files here</strong>
+                <small>or browse · .pdf, .txt, .md, .csv, .json</small>
+              </span>
+            </label>
+            <button class="btn btn-ghost" id="sampleBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add sample documents
+            </button>
+          </section>
+
+          <section class="doc-section" aria-labelledby="docsHeading">
+            <div class="section-head">
+              <h2 id="docsHeading">Documents</h2>
+              <span class="muted" id="chunkCount">0 chunks</span>
+            </div>
+            <ul class="doc-list" id="docList"></ul>
+            <div class="empty-docs" id="docEmpty" hidden>
+              No documents yet. Add a file to start building your knowledge base.
+            </div>
+          </section>
+        </div>
+
+        <footer class="sidebar-footer">
+          <div class="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Local retrieval</span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <span id="modeLabel">Extractive answers</span>
+          </div>
+          <p>PDF reading and TF-IDF search run on this machine. No data leaves the app.</p>
+        </footer>
+      </aside>
+
+      <div class="scrim" id="scrim"></div>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open documents panel" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+          </button>
+          <div class="topbar-title">
+            <span class="eyebrow">Ask your documents</span>
+            <h1>Knowledge assistant</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="badge" id="topDocCount">0 docs indexed</span>
+            <button class="icon-btn" id="newChatBtn" type="button" title="New chat" aria-label="Start a new chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="chat" id="chat" aria-label="Conversation">
+          <div class="welcome" id="welcome">
+            <span class="hero-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5c1 4.4 3.1 6.5 7.5 7.5-4.4 1-6.5 3.1-7.5 7.5-1-4.4-3.1-6.5-7.5-7.5 4.4-1 6.5-3.1 7.5-7.5Z" fill="currentColor" />
+              </svg>
+            </span>
+            <p class="eyebrow">Retrieval-augmented answers</p>
+            <h2>Ask a question.<br /><em>Get the source.</em></h2>
+            <p class="hero-copy">
+              Type a question about your documents. Aurora finds the most relevant passages and builds an answer with citations you can check.
+            </p>
+            <div class="suggestions" id="suggestions"></div>
+            <p class="suggestion-hint" id="suggestionHint" hidden>Add a document, then ask about a date, a policy, a number, or a process inside it.</p>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </section>
+
+        <footer class="composer-wrap">
+          <form class="composer" id="queryForm">
+            <textarea
+              id="questionInput"
+              rows="1"
+              placeholder="Ask a question about your documents..."
+              maxlength="500"
+              aria-label="Your question"
+              autocomplete="off"
+            ></textarea>
+            <button class="send-btn" id="sendBtn" type="submit" aria-label="Send question" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
+              </svg>
+            </button>
+          </form>
+          <p class="composer-hint"><kbd>Enter</kbd> to send <span aria-hidden="true">·</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</p>
+        </footer>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
